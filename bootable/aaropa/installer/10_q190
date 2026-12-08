@@ -1,0 +1,79 @@
+#!/bin/bash
+# Q190 TV OS v1.5 - Calamares GRUB Entry Generator (replaces upstream 10_blissos)
+# - Always injects verified Lenovo IdeaCentre Q190 hardware/WLAN/Audio/SELinux flags
+# - Zero save_default_entry (prevents grubenv corruption / warm-reboot hangs)
+# - Default: Stiller Smart-TV-Start (no kernel text spam); Entry 2: Boot-Ausgabe (Debugging)
+# - Supports persistent toggle via /boot/grub/q190_bootmode.cfg (q190-boot-mode silent|verbose)
+set -e
+
+. "$pkgdatadir/grub-mkconfig_lib"
+. /etc/default/grub
+
+CLASS="--class q190os --class android --class os"
+OS="Q190TVOS"
+TITLE="Q190 TV OS v1.5"
+SRC="${SRC:-}"
+
+disk="$(prepare_grub_to_access_device "$GRUB_DEVICE")"
+ROOT_DEVICE=$GRUB_DEVICE
+ROOT_UUID=$(${grub_probe} --device "$ROOT_DEVICE" --target=fs_uuid 2>/dev/null || true)
+if [ -n "$ROOT_UUID" ]; then
+	ROOT_DEVICE="UUID=$ROOT_UUID"
+fi
+
+android_entry() {
+	local extra_title extra_args mode_arg selinux_mode
+	extra_title="$1"
+	mode_arg="$2"
+	selinux_mode="$3"
+	shift 3
+	extra_args="$*"
+	echo "menuentry '$(echo "$TITLE${extra_title:+ - $extra_title}" | grub_quote)' ${CLASS} {"
+	echo "	load_video"
+	echo "	set gfxpayload=keep"
+	echo "	insmod gzio"
+	echo "$disk" | sed "s/^/$grub_tab/gm"
+	echo "	linux ${SRC}/kernel\$SLOT root=/dev/ram0 \$Q190_HW_ARGS androidboot.selinux=${selinux_mode} $extra_args androidboot.mode=${mode_arg} ROOT=$ROOT_DEVICE SRC=$SRC androidboot.slot_suffix=\$SLOT androidboot.bootctrl_bootcfg=/boot/grub/android.cfg"
+	echo "	initrd ${SRC}/initrd\$SLOT.img"
+	echo "}"
+}
+
+cat <<'EOF'
+set SLOT="_a"
+set MODE="normal"
+if [ -f $prefix/android.cfg ]; then
+    source $prefix/android.cfg
+fi
+set Q190_HW_ARGS="androidboot.hardware=lineage_x86_64_tv intel_pstate=passive drm.vblankoffdelay=1 snd_hda_intel.index=0 snd_usb_audio.index=1 snd_hda_intel.power_save=0 btusb.enable_autosuspend=n rtl8188ee.aspm=0 rtl8188ee.ips=0 rtl8188ee.fwlps=0 rtl8188ee.swlps=0 rtl8188ee.swenc=1 audit_backlog_limit=4096"
+set Q190_CONSOLE_ARGS="quiet loglevel=0 vt.global_cursor_default=0 fbcon=nodefer console=tty3 Q190_SPLASH=1"
+set q190_safe_gfx=""
+if [ -f $prefix/q190_bootmode.cfg ]; then
+    source $prefix/q190_bootmode.cfg
+fi
+if [ -f $prefix/q190_safe.cfg ]; then
+    source $prefix/q190_safe.cfg
+fi
+export SLOT
+export MODE
+export Q190_HW_ARGS
+export Q190_CONSOLE_ARGS
+export q190_safe_gfx
+EOF
+
+# Entry 1 (Default): Clean Silent Smart-TV Mode; switches automatically via q190-boot-mode silent|verbose
+android_entry "" "\$MODE" "enforcing" "\$Q190_CONSOLE_ARGS \$q190_safe_gfx"
+
+# Entry 2: Direct Verbose Debugging Mode (shows kernel boot lines)
+android_entry "Start mit Boot-Ausgabe (Debugging)" "\$MODE" "enforcing" "console=tty0 loglevel=3 Q190_SPLASH=0 \$q190_safe_gfx"
+
+# Entry 3: Full Diagnostics Mode (NO blocking DEBUG=1 initrd shell; tty0 + ttyS0 serial console)
+android_entry "Diagnose-Modus (Vollstaendige Bootlogs)" "normal" "enforcing" "loglevel=7 androidboot.enable_console=1 console=tty0 console=ttyS0,115200 Q190_SPLASH=0"
+
+# Entry 4: Safe Graphics Mode
+android_entry "Safe-Graphics-Modus (Fehlerbehebung)" "normal" "enforcing" "nomodeset HWACCEL=0 console=tty0 loglevel=3 Q190_SPLASH=0"
+
+# Entry 5: Recovery Mode
+android_entry "Recovery- & Wiederherstellungsmodus" "recovery" "enforcing" "androidboot.force_normal_boot=0 console=tty0 loglevel=3 Q190_SPLASH=0"
+
+# Entry 6: Emergency Permissive Diagnostics Fallback (only if explicitly selected)
+android_entry "Notfall-Diagnose (SELinux Permissive)" "normal" "permissive" "loglevel=7 androidboot.enable_console=1 console=tty0 console=ttyS0,115200 Q190_SPLASH=0"

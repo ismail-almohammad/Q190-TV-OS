@@ -1,0 +1,65 @@
+#
+# Q190 TV OS v1.5 (Final) - Vendor Init Configuration
+# Optimized for bare-metal Lenovo IdeaCentre Q190: non-blocking parallel boot,
+# Intel Gen6/Gen7 VA-API, kernel resource manager (q190-resmgrd), Dual-WiFi Auto-Switcher
+# (q190-wifi-mux), 5-patch RTL8188EE/BT5.2, M5 2.4G Air Mouse, and fast boot CPU boost.
+#
+
+on early-init
+    # Export VA-API paths BEFORE class hal (c2-ffmpeg-service) starts!
+    export LIBVA_DRIVERS_PATH /vendor/lib64
+    export LIBVA_DRIVER_NAME crocus
+
+on post-fs
+    # Fast native x86_64-v2 CPUID/PCI/IRQ/cpuset/storage/USB-HID + boot CPU boost (<5ms)
+    exec u:r:init:s0 -- /system/bin/logwrapper /system/bin/sh /vendor/bin/q190-hw-detect.sh early
+
+on post-fs-data
+    # Fix upstream broken 0660 mode on thermal-daemon directory (missing +x bit!)
+    mkdir /data/vendor/thermal-daemon 0770 system system
+    # /data/misc/q190 is created by q190-selfheal.sh in u:r:init:s0 (avoids vendor_init setattr AVC on Boot #2+)
+    exec_background u:r:init:s0 -- /system/bin/logwrapper /system/bin/sh /vendor/bin/q190-selfheal.sh early
+
+# Non-blocking oneshot bootcomplete hardware/policy setup
+service q190_bootcomplete /system/bin/sh /vendor/bin/q190-hw-detect.sh bootcomplete-all
+    class late_start
+    user root
+    group root system audio
+    seclabel u:r:init:s0
+    disabled
+    oneshot
+
+# System-wide Kernel Hardware Resource Manager Daemon (CPU/GPU/RAM/Cgroups/Video-Boost/App-Leave)
+service q190_resmgrd /vendor/bin/q190-resmgrd
+    class late_start
+    user root
+    group root system
+    seclabel u:r:init:s0
+    disabled
+
+service q190_bt_sync /system/bin/sh /vendor/bin/q190-hw-detect.sh bt-sync
+    class late_start
+    user root
+    group root system
+    seclabel u:r:init:s0
+    disabled
+    oneshot
+
+# Dual-WiFi Auto-Switcher: prioritizes any external USB Wi-Fi adapter as wlan0,
+# automatically falls back to internal RTL8188EE when unplugged (SELinux Enforcing)
+service q190_wifi_mux /system/bin/sh /vendor/bin/q190-wifi-mux.sh
+    class late_start
+    user root
+    group root system
+    seclabel u:r:init:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start q190_resmgrd
+    start q190_bootcomplete
+    start q190_wifi_mux
+
+# Persist opt-in Network ADB across reboots when enabled via q190-root-ctl adb-net-on
+on property:sys.boot_completed=1 && property:persist.adb.tcp.port=5555
+    setprop service.adb.tcp.port 5555
+    restart adbd

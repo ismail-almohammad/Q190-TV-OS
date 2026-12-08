@@ -1,0 +1,33 @@
+# Q190 TV OS v1.0 - AOSP Vendor SELinux Policy (Enforcing Mode)
+# Mirrors q190_enforcing.cil for full from-scratch AOSP builds.
+# Keeps untrusted_app / isolated_app / priv_app sandboxes strictly confined.
+
+allow hal_graphics_composer_default vndbinder_device:chr_file { read write open ioctl map getattr };
+allow hal_gnss_default vndbinder_device:chr_file { read write open ioctl map getattr };
+allow bootanim vendor_file:file { read open getattr map execute };
+allow surfaceflinger vendor_file:file { read open getattr map execute };
+allow surfaceflinger gpu_device:chr_file { read write open ioctl map getattr };
+allow surfaceflinger default_android_service:service_manager find;
+allow audioserver vendor_default_prop:file { read open getattr map };
+allow hal_audio_default default_prop:file { read open getattr map };
+allow system_server vendor_file:file { read open getattr map execute };
+allow system_server wifi_hal_prop:file { read open getattr map };
+allow system_app vendor_file:file { read open getattr map execute };
+allow system_suspend input_device:dir { read open search getattr };
+allow system_suspend uhid_device:chr_file { read write open ioctl getattr };
+allow init audio_device:chr_file { read write open ioctl getattr };
+allow init sysfs_dmi_id:file { read open getattr };
+allow init vendor_file:file { read open getattr map execute execute_no_trans };
+allow init vendor_toolbox_exec:file { read open getattr map execute execute_no_trans };
+allow vendor_init default_prop:property_service set;
+allow vendor_init build_prop:property_service set;
+allow servicemanager tmpfs:file { read open getattr map };
+allow misctrl tmpfs:file { read open getattr map };
+allow ueventd tmpfs:file { read open getattr map };
+allow vold tmpfs:file { read open getattr map };
+allow zygote vendor_file:file { read open getattr map execute };
+allow system_suspend input_device:chr_file { read write open ioctl getattr };
+allow hal_graphics_allocator_default graphics_device:dir { search read open getattr };
+allow hal_graphics_allocator_default graphics_device:chr_file { read write open ioctl map getattr };
+allow bootanim self:process execmem;
+allow vendor_init binfmt_miscfs:file { read write open getattr };

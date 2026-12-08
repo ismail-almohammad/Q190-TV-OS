@@ -1,0 +1,35 @@
+# Q190 TV OS v1.1 - Modern Widescreen Obsidian/Sapphire GRUB2 Theme
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#080c14"
+terminal-font: "Unicode Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ boot_menu {
+  left = 19%
+  top = 30%
+  width = 62%
+  height = 50%
+  item_font = "Unicode Regular 16"
+  item_color = "#cbd5e1"
+  selected_item_color = "#ffffff"
+  item_height = 42
+  item_padding = 14
+  item_spacing = 8
+  scrollbar = false
+}
+
++ label {
+  top = 84%
+  left = 15%
+  width = 70%
+  align = "center"
+  id = "__timeout__"
+  text = "Automatischer Start in %d Sekunden... (Pfeiltasten: Auswahl  |  Enter: Starten)"
+  color = "#93c5fd"
+  font = "Unicode Regular 14"
+}

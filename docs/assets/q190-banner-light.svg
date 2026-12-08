@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="Q190 TV OS v1.5 Final — Android 14 TV for Lenovo IdeaCentre Q190">
+  <defs>
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="55%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="accent-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="220" rx="18" fill="url(#bg-light)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Q190 Badge -->
+  <rect x="48" y="54" width="112" height="112" rx="28" fill="#0f172a" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="104" cy="108" r="29" fill="none" stroke="#f8fafc" stroke-width="8"/>
+  <line x1="115" y1="119" x2="136" y2="140" stroke="url(#accent-l)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Title & Subtitle -->
+  <text x="192" y="102" fill="#0f172a" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-0.5">Q190 TV OS</text>
+  <rect x="486" y="68" width="116" height="32" rx="16" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="544" y="89" text-anchor="middle" fill="#1d4ed8" font-family="Segoe UI, -apple-system, Roboto, sans-serif" font-size="15" font-weight="600">v1.5 FINAL</text>
+  <text x="194" y="136" fill="#475569" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="19">Android 14 TV (LineageOS 21 x86_64) · Engineered for Lenovo IdeaCentre Q190</text>
+  <!-- Feature Pills -->
+  <g font-family="Segoe UI, -apple-system, Roboto, sans-serif" font-size="13" font-weight="600">
+    <rect x="194" y="154" width="144" height="28" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="266" y="173" text-anchor="middle" fill="#1e293b">SELinux Enforcing</text>
+    <rect x="348" y="154" width="142" height="28" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="419" y="173" text-anchor="middle" fill="#1e293b">x86_64-v2 · 0 AVX</text>
+    <rect x="500" y="154" width="166" height="28" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="583" y="173" text-anchor="middle" fill="#1e293b">Dual-WiFi Auto-Switch</text>
+    <rect x="676" y="154" width="150" height="28" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="751" y="173" text-anchor="middle" fill="#1e293b">Linux 6.18 + VA-API</text>
+  </g>
+</svg>

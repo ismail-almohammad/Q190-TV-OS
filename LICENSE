@@ -1,0 +1,23 @@
+Q190 TV OS — Licensing Notice
+=============================
+
+Original Q190 TV OS device tree files, native C daemons (q190-resmgrd,
+q190-sysopt, q190-fbsplash, q190-su), SELinux CIL policies, scripts, and
+documentation are licensed under the Apache License, Version 2.0:
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+Linux kernel patches (device/lenovo/q190_tv/kernel/patches/*.patch) and
+kernel configuration fragments (device/lenovo/q190_tv/kernel/*.fragment)
+are licensed under the GNU General Public License, Version 2 (GPL-2.0-only):
+
+  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Third-Party Open-Source Components Included or Referenced:
+- CleanYourTV (packages/apps/CleanYourTV/): MIT / Open-Source fork of
+  Gathin23/cleanyourtv (see FONT-LICENSE-OFL.txt & ICONS-LICENSE-FLUENT-EMOJI.txt).
+- bootable/aaropa/: GNU GPL v2 / v3 (derived from LineageOS-TV-x86/bootable_aaropa).
+- LineageOS 21 / AOSP & Linux 6.18.18-zenith+: Apache-2.0, GPLv2, MIT, BSD.
+
+No proprietary Google APKs are distributed in this source repository.
+See docs/SELINUX_ENFORCING.md for full license and DRM compliance details.

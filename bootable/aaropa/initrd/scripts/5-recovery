@@ -1,0 +1,81 @@
+# Q190 TV OS v1.3 - Fixed Recovery Initrd Script
+# Fixes upstream LineageOS-TV-x86 Issues #5 & #8 + EROFS container inner system.img exposure:
+#  - Allows booting Recovery both from installed A/B disk (recovery_a.img) AND from Live USB (ramdisk-recovery.img)
+#  - Unwraps system.efs EROFS container so /dev/block/by-name/system points directly to the inner ext4 system.img!
+
+setup_recovery() {
+  [ "$RCVRY" ] || return 0
+
+  local rimg=""
+  if [ -n "$SLOT" ] && [ -e "/mnt/$SRC/recovery${SLOT}.img" ]; then
+    rimg="/mnt/$SRC/recovery${SLOT}.img"
+  elif [ -e "/mnt/$SRC/recovery.img" ]; then
+    rimg="/mnt/$SRC/recovery.img"
+  elif [ -e "/mnt/$SRC/ramdisk-recovery.img" ]; then
+    rimg="/mnt/$SRC/ramdisk-recovery.img"
+  else
+    echo "Q190-RECOVERY ERROR: No recovery image found in /mnt/$SRC"
+    return 1
+  fi
+
+  echo "Q190-RECOVERY: Loading $rimg ..."
+  mkdir -p /recovery
+  mount -t tmpfs tmpfs /recovery
+  zcat "$rimg" | (
+    cd /recovery
+    cpio -iud >/dev/null 2>&1
+  )
+
+  export REAL_FSTAB=/recovery/system/etc/recovery.fstab
+}
+
+probe_recovery() {
+  [ ! "$RCVRY" ] && [ ! "$RCVRY_PROBE" ] && return 0
+
+  echo "Q190-RECOVERY: Detecting hardware..."
+  busybox modprobe -a hid-apple ahci sd_mod usb-storage 2>/dev/null || true
+  auto_detect_recovery &
+  sleep 2
+}
+
+mount_recovery() {
+  [ "$RCVRY" ] || return 0
+
+  if [ -d /recovery/data/cache ]; then
+    ln -sf /data/cache /recovery/cache
+  fi
+
+  # Expose inner ext4 system.img directly under /dev/block/by-name/system
+  mkdir -p /dev/block/by-name
+  local sys_file=""
+  if [ -n "$SLOT" ] && [ -f "/mnt/$SRC/system${SLOT}.img" ]; then
+    sys_file="/mnt/$SRC/system${SLOT}.img"
+  elif [ -n "$SLOT" ] && [ -f "/mnt/$SRC/system${SLOT}.efs" ]; then
+    mkdir -p /mnt/q190_efs_ro
+    if mount -t erofs -o ro,loop "/mnt/$SRC/system${SLOT}.efs" /mnt/q190_efs_ro 2>/dev/null && [ -f /mnt/q190_efs_ro/system.img ]; then
+      sys_file="/mnt/q190_efs_ro/system.img"
+    else
+      sys_file="/mnt/$SRC/system${SLOT}.efs"
+    fi
+  elif [ -f "/mnt/$SRC/system.img" ]; then
+    sys_file="/mnt/$SRC/system.img"
+  elif [ -f "/mnt/$SRC/system.efs" ]; then
+    mkdir -p /mnt/q190_efs_ro
+    if mount -t erofs -o ro,loop "/mnt/$SRC/system.efs" /mnt/q190_efs_ro 2>/dev/null && [ -f /mnt/q190_efs_ro/system.img ]; then
+      sys_file="/mnt/q190_efs_ro/system.img"
+    else
+      sys_file="/mnt/$SRC/system.efs"
+    fi
+  fi
+  if [ -n "$sys_file" ] && [ ! -e "/dev/block/by-name/system${SLOT}" ]; then
+    setup_loop "$sys_file" "/dev/block/by-name/system${SLOT}" || true
+  fi
+  if [ -n "$SLOT" ] && [ -e "/dev/block/by-name/system${SLOT}" ] && [ ! -e /dev/block/by-name/system ]; then
+    ln -sf "system${SLOT}" /dev/block/by-name/system
+  fi
+}
+
+post_setup_recovery() {
+  [ "$RCVRY" ] || return 0
+  umount -f /android 2>/dev/null || true
+}

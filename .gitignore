@@ -1,0 +1,45 @@
+# Private Signing Keys & Secrets (NEVER commit!)
+*.jks
+*.keystore
+*.pk8
+*.p12
+*.key
+id_ed25519
+id_rsa
+local.properties
+
+# Build Artifacts, Disk Images & ISOs
+*.iso
+*.iso.tmp
+*.efs
+*.sfs
+*.img
+*.qcow2
+*.tar
+*.tar.gz
+*.zip
+!device/lenovo/q190_tv/bootanimation/bootanimation.zip
+
+# Gradle & Android Build Outputs
+.gradle/
+**/build/
+**/.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.idsig
+captures/
+
+# Python / OS / Editor Junk
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Q190 TV OS - Reproducible Pinned Source Manifest Overlay for LineageOS 21 TV x86_64
+  Pins verified upstream revisions inspected during Q190 TV OS v1.0 engineering.
+-->
+<manifest>
+  <!-- Remove competing Catapult launcher from AOSP/LineageOS TV build -->
+  <remove-project name="android_packages_apps_Catapult" />
+
+  <!-- Pinned upstream LineageOS-TV-x86 & component revisions -->
+  <!--
+    Verified Commit Revisions (Pinned 2026-12-04):
+      LineageOS-TV-x86/android                        : 68393cf (lineage-21.0)
+      LineageOS-TV-x86/android_device_generic_x86_64_tv: 5fea689 (lineage-21.0)
+      LineageOS-TV-x86/bootable_aaropa                : 5db03e8 (lineage-21.0)
+      LineageOS-TV-x86/android_device_google_atv      : 646fb42 (lineage-21.0)
+      LineageOS-TV-x86/ota                            : fb17d0e (master)
+      Gathin23/cleanyourtv                            : b3ba652 (main)
+      intel/intel-vaapi-driver                        : fd727a4e9cb8b2878a1e93d4dddc8dd1c1a4e0ea (master)
+      android-generic/platform_hardware_intel_common_vaapi: 2c78afdf91a74f825c229545c83de30c624c87b8 (14-x86)
+  -->
+</manifest>

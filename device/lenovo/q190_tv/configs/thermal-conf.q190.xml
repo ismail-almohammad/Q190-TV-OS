@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!--
+  Q190 TV OS v1.1 - Thermal Daemon Profile for Lenovo IdeaCentre Q190 (17W TDP Sandy/Ivy Bridge)
+  Slim 22mm chassis: progressive passive cooling compatible with intel_pstate=passive & acpi-cpufreq.
+  Uses Processor P-state, rapl_controller, and intel_powerclamp (never relies on active-only intel_pstate).
+-->
+<ThermalConfiguration>
+  <Platform>
+    <Name>Lenovo IdeaCentre Q190</Name>
+    <ProductName>*</ProductName>
+    <Preference>QUIET</Preference>
+    <ThermalZones>
+      <ThermalZone>
+        <Type>cpu</Type>
+        <TripPoints>
+          <TripPoint>
+            <SensorType>x86_pkg_temp</SensorType>
+            <Temperature>76000</Temperature>
+            <type>passive</type>
+            <ControlType>SEQUENTIAL</ControlType>
+            <CoolingDevice>
+              <index>1</index>
+              <type>rapl_controller</type>
+              <influence>80</influence>
+              <SamplingPeriod>8</SamplingPeriod>
+            </CoolingDevice>
+            <CoolingDevice>
+              <index>2</index>
+              <type>Processor</type>
+              <influence>65</influence>
+              <SamplingPeriod>8</SamplingPeriod>
+            </CoolingDevice>
+          </TripPoint>
+          <TripPoint>
+            <SensorType>x86_pkg_temp</SensorType>
+            <Temperature>86000</Temperature>
+            <type>passive</type>
+            <ControlType>PARALLEL</ControlType>
+            <CoolingDevice>
+              <index>1</index>
+              <type>intel_powerclamp</type>
+              <influence>100</influence>
+              <SamplingPeriod>4</SamplingPeriod>
+            </CoolingDevice>
+            <CoolingDevice>
+              <index>2</index>
+              <type>Processor</type>
+              <influence>90</influence>
+              <SamplingPeriod>4</SamplingPeriod>
+            </CoolingDevice>
+          </TripPoint>
+        </TripPoints>
+      </ThermalZone>
+      <ThermalZone>
+        <Type>acpitz</Type>
+        <TripPoints>
+          <TripPoint>
+            <SensorType>acpitz</SensorType>
+            <Temperature>82000</Temperature>
+            <type>passive</type>
+            <ControlType>SEQUENTIAL</ControlType>
+            <CoolingDevice>
+              <index>1</index>
+              <type>Processor</type>
+              <influence>80</influence>
+              <SamplingPeriod>10</SamplingPeriod>
+            </CoolingDevice>
+            <CoolingDevice>
+              <index>2</index>
+              <type>intel_powerclamp</type>
+              <influence>100</influence>
+              <SamplingPeriod>6</SamplingPeriod>
+            </CoolingDevice>
+          </TripPoint>
+        </TripPoints>
+      </ThermalZone>
+    </ThermalZones>
+  </Platform>
+</ThermalConfiguration>

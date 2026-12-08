@@ -1,0 +1,33 @@
+// Q190 TV OS v1.2 Native Daemons & Tools
+// Strict Sandy Bridge / Ivy Bridge ISA safety: x86-64-v2 only, zero AVX/AVX2.
+
+cc_defaults {
+    name: "q190_native_x86_64_v2_defaults",
+    vendor: true,
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-O3",
+        "-march=x86-64-v2",
+        "-mno-avx",
+        "-mno-avx2",
+    ],
+}
+
+cc_binary {
+    name: "q190-resmgrd",
+    defaults: ["q190_native_x86_64_v2_defaults"],
+    srcs: ["q190-resmgrd.c"],
+}
+
+cc_binary {
+    name: "q190-sysopt",
+    defaults: ["q190_native_x86_64_v2_defaults"],
+    srcs: ["q190-sysopt.c"],
+}
+
+cc_binary {
+    name: "q190-fbsplash",
+    defaults: ["q190_native_x86_64_v2_defaults"],
+    srcs: ["q190-fbsplash.c"],
+}
